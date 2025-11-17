@@ -60,6 +60,7 @@ void rdma_mr_init(void);
 int rdma_mr_register(uint64 addr, uint64 len, int flags);
 int rdma_mr_deregister(int mr_id);
 struct rdma_mr* rdma_mr_get(int mr_id);
+struct rdma_mr* rdma_mr_lookup_internal(int mr_id, uint32 rkey);
 
 /* ============================================
  * QUEUE PAIR (QP) MANAGEMENT

@@ -176,9 +176,12 @@ rdma_net_rx(struct mbuf *m, uint8 *src_mac)
             qp->state = QP_STATE_RTS;
         }
         
-        // Validate destination MR
-        struct rdma_mr *dst_mr = rdma_mr_get(remote_mr_id);
+        // Validate destination MR using internal lookup (skips owner check)
+        // We pass the remote_key from the packet to verify authorization
+        struct rdma_mr *dst_mr = rdma_mr_lookup_internal(remote_mr_id, ntohl(hdr->remote_key));
         if (!dst_mr) {
+            printf("rdma_net_rx: MR lookup failed (id=%d key=%d)\n", 
+                   remote_mr_id, ntohl(hdr->remote_key));
             release(&qp_lock);
             mbuffree(m);
             return;
