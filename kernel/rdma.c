@@ -377,6 +377,33 @@ rdma_mr_get(int mr_id)
     return mr;
 }
 
+/* * Internal MR lookup for Network RDMA.
+ * Does NOT check process ownership (interrupt context safe).
+ * Validates ID and rkey.
+ */
+struct rdma_mr*
+rdma_mr_lookup_internal(int mr_id, uint32 rkey)
+{
+    if (mr_id < 1 || mr_id > MAX_MRS) {
+        return 0;
+    }
+    
+    struct rdma_mr *mr = &mr_table[mr_id - 1];
+    
+    // Check validity
+    if (!mr->hw.valid) {
+        return 0;
+    }
+
+    // Check Remote Key (security check)
+    if (mr->hw.rkey != rkey) {
+        printf("rdma_mr: security violation! rkey mismatch\n");
+        return 0;
+    }
+    
+    return mr;
+}
+
 /* ============================================
  * QUEUE PAIR MANAGEMENT
  * ============================================ */

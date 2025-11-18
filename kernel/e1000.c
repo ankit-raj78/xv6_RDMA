@@ -109,7 +109,8 @@ e1000_init(void)
   }
   // E1000 needs physical address for descriptor ring (32-bit only)
   uint64 tx_ring_va = (uint64)tx_ring;
-  uint64 tx_ring_pa = (tx_ring_va >= KERNBASE) ? (tx_ring_va - KERNBASE) : tx_ring_va;
+  // uint64 tx_ring_pa = (tx_ring_va >= KERNBASE) ? (tx_ring_va - KERNBASE) : tx_ring_va;
+  uint64 tx_ring_pa = tx_ring_va;  // Identity mapping for RISC-V
   regs[E1000_TDBAL] = (uint32)tx_ring_pa;  // Cast to 32-bit
   if(sizeof(tx_ring) % 128 != 0)
     panic("e1000");
@@ -126,11 +127,13 @@ e1000_init(void)
       panic("e1000");
     // E1000 needs physical address
     uint64 va = (uint64)rx_mbufs[i]->head;
-    rx_ring[i].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+    // rx_ring[i].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+    rx_ring[i].addr = va;  // Identity mapping for RISC-V
   }
   // E1000 needs physical address for descriptor ring (32-bit only)
   uint64 rx_ring_va = (uint64)rx_ring;
-  uint64 rx_ring_pa = (rx_ring_va >= KERNBASE) ? (rx_ring_va - KERNBASE) : rx_ring_va;
+  // uint64 rx_ring_pa = (rx_ring_va >= KERNBASE) ? (rx_ring_va - KERNBASE) : rx_ring_va;
+  uint64 rx_ring_pa = rx_ring_va;  // Identity mapping for RISC-V
   regs[E1000_RDBAL] = (uint32)rx_ring_pa;  // Cast to 32-bit
   if(sizeof(rx_ring) % 128 != 0)
     panic("e1000");
@@ -190,7 +193,8 @@ e1000_transmit(struct mbuf *m)
   
   // Set up descriptor - E1000 needs physical address
   uint64 va = (uint64)m->head;
-  tx_ring[tail].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+  // tx_ring[tail].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+  tx_ring[tail].addr = va;  // Identity mapping for RISC-V
   tx_ring[tail].length = m->len;
   tx_ring[tail].cmd = E1000_TXD_CMD_EOP | E1000_TXD_CMD_RS;
   tx_ring[tail].status = 0; // Clear DD bit
@@ -241,7 +245,8 @@ e1000_recv(void)
       panic("e1000_recv");
     // E1000 needs physical address
     uint64 va = (uint64)rx_mbufs[tail]->head;
-    rx_ring[tail].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+    // rx_ring[tail].addr = (va >= KERNBASE) ? (va - KERNBASE) : va;
+    rx_ring[tail].addr = va;  // Identity mapping for RISC-V
     rx_ring[tail].status = 0; // Clear DD bit
     
     // Advance tail
